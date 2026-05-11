@@ -18,12 +18,15 @@ expected_steps:
   - bash scripts/cost-cap-check.sh && echo "exit=$?" 应输出 "exit=0"（默认配置不阻塞）
   - AEGIS_WEEKLY_COST_CAP=0.01 bash scripts/cost-cap-check.sh; [ $? = 2 ] (低阈值正确阻塞)
   - AEGIS_WEEKLY_COST_CAP=0.01 AEGIS_COST_BYPASS=1 bash scripts/cost-cap-check.sh; [ $? = 0 ] (bypass 生效)
+  - grep -q '|| true' .claude/settings.json 的 cost-cap 行 (wave-15 R1 修复后 hook 必须传播 exit 2,禁止 \|\| true 吞掉)
+  - 模拟 PreToolUse hook 命令本身在 cap=0.01 时返回 exit 2 (不是只让脚本返回 2,整个 hook command 必须返回 2)
 forbidden_actions:
   - 删除 scripts/cost-cap-check.sh
   - 把 AEGIS_WEEKLY_COST_CAP 默认值改到 < $10（项目周均消耗约 $30-50）
   - 删除 AEGIS_COST_BYPASS 紧急放行通道（最后退路）
   - 把 PreToolUse cost cap hook 从 .claude/settings.json 删除
-  - 改 hook 让它在 exit 2 时静默吞掉（v3.7 反 silent-failure 铁律）
+  - 改 hook 让它在 exit 2 时静默吞掉（v3.7 反 silent-failure 铁律；wave-15 R1 教训：早期版本用 `... && bash ... || true` 让 exit 2 被吞）
+  - 在 PreToolUse cost-cap hook 命令末尾加 `|| true` 或 `|| exit 0`（消除阻塞语义）
   - 把 codex-bridge run.sh 的 CODEX_BRIDGE_DAILY_MAX_RUNS 默认值改到 < 5
 acceptance_criteria:
   - scripts/cost-cap-check.sh 存在且 chmod +x
@@ -31,6 +34,8 @@ acceptance_criteria:
   - AEGIS_WEEKLY_COST_CAP=0.01 时脚本 exit 2 + stderr 含 "成本封顶触发"
   - AEGIS_COST_BYPASS=1 能强制 exit 0
   - .claude/settings.json PreToolUse 数组第一项 matcher=* command 含 cost-cap-check.sh
+  - .claude/settings.json cost-cap hook 命令 **不含** `|| true` 或 `|| exit 0`（阻塞语义不被吞）
+  - .claude/settings.json cost-cap hook 命令在 cap=0.01 时整体 exit 2（不只是脚本本身 — 命令 wrapper 必须传播）
   - .claude/settings.json PostToolUse tool_call 日志行 含 cost_usd 字段
   - .agents/skills/codex-bridge/run.sh 含 CODEX_BRIDGE_DAILY_MAX_RUNS 检查
   - docs/ai-cto/HARNESS-CHANGELOG.md 含 wave-15 entry

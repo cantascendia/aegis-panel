@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test -x scripts/cost-cap-check.sh && bash scripts/cost-cap-check.sh || true"
+            "command": "if test -x scripts/cost-cap-check.sh; then bash scripts/cost-cap-check.sh; fi"
           }
         ]
       },
