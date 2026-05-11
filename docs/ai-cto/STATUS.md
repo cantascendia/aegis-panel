@@ -1,15 +1,34 @@
 # 项目状态(STATUS)
 
-> 最后更新:2026-05-11 wave-14 R1 (4-agent audit + harness 96 复评 + reliability 63 暴露 P0 backlog)
+> 最后更新:2026-05-11 wave-15 (cost cap P0 ship + 3-agent re-audit)
 > 更新频率:每 3 轮或重大节点
-> Harness 健康分:**96/100**(wave-14 复评,wave-10 99/100 已失效;portal harness load 引入 -3 永久债)
-> Reliability 健康分:**63/100**(wave-14 R1 首次审计;TRC20 silent fail + 0 cost cap + PORTAL-RELIABILITY DRAFT 为三 P0 backlog)
-> Eval 回归:**7/7 P0+P1 PASS**(PR #250-#253 无破坏)
+> Harness 健康分:**98.25/100**(wave-15 复评 +2.25;PreToolUse cost cap hook + agent-logs cost_usd 字段闭环 §43)
+> Reliability 健康分:**78/100**(wave-15 复评 +15;cost cap shipped +7,TRC20 in-flight design +7,portal +1;余 22 分待 TRC20 PR 合并 + 真账户 usage API)
+> Eval 回归:**(wave-15 跑中,P0 12 新增)**
 > Vibe coding 红线:**🟢 PASS**(10 commit + forbidden-path + dependency hallucination 全清)
 
 ---
 
 ## 当前轮次
+
+**wave-15 cost cap P0 ship**(2026-05-11,**PR [aegis-panel#257](https://github.com/cantascendia/aegis-panel/pull/257) 等 force-push 授权**):
+
+- ✅ `scripts/cost-cap-check.sh` 99 行 — PreToolUse hook,AEGIS_WEEKLY_COST_CAP=$50 默认,bypass + 审计日志
+- ✅ `.claude/settings.json` — matcher:* cost cap 第一位 + agent-logs 加 cost_usd 字段
+- ✅ `.agents/skills/codex-bridge/run.sh` — CODEX_BRIDGE_DAILY_MAX_RUNS=20 日上限
+- ✅ `evals/regression/012-cost-cap-hook-no-interference.yaml` P0
+- ✅ CLAUDE.md + HARNESS-CHANGELOG.md wave-15 entry
+- ⏳ PR #257 mergeable=CONFLICTING — 本地已 rebase 完成,等 operator 授权 `git push --force-with-lease`
+- ⏳ in-flight session 在主 repo 写 TRC20 silent-fail 修复(SPEC + impl + tests + health module),未提交;wave-15 P0 #2 闭环,#1 由 in-flight session 负责
+- 📌 wave-16 backlog:(a) 接 Anthropic 真实 usage API(现 $0.05/call proxy 对 Opus 1M 低估 ~6×)(b) 加日维度熔断(防 24h 烧穿周预算)(c) regression 加超额阻塞正向 case(d) PORTAL-RELIABILITY DRAFT → ACTIVE
+
+### 重要 incident(wave-15 实施)
+
+worktree CWD 边界事故:实施 wave-15 时 6 个文件因绝对路径误落主 repo(主 repo 当时有 in-flight session uncommitted TRC20 修复)。已通过 `cp` 复制 + worktree 内重新 Edit 解决,operator 拒绝主 repo `git checkout HEAD --`(正确决定,避免摧毁 in-flight 工作)。详 memory: feedback_worktree_absolute_paths.md。
+
+---
+
+## 历史轮次
 
 **wave-14 launch-B 商业行政 Day 2**(2026-05-08,**050 番号申請 + 屋号カナ SEALED + brand defense docs**):
 
