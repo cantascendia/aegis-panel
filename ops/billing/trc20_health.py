@@ -104,9 +104,7 @@ async def record_success(*, now: datetime | None = None) -> None:
         _write_metrics_file_safe(now)
 
 
-async def record_failure(
-    reason: str, *, now: datetime | None = None
-) -> None:
+async def record_failure(reason: str, *, now: datetime | None = None) -> None:
     """Called by the poller when ``Trc20ClientError`` was raised.
 
     Side effects (in order):
