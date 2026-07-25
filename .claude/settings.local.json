@@ -7,5 +7,14 @@
       "Bash(cp -r \"C:/projects/Marzban-upstream-tmp/.\" \"C:/projects/Marzban/\")",
       "Bash(rm -rf \"C:/projects/Marzban-upstream-tmp\")"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4318",
+    "OTEL_METRIC_EXPORT_INTERVAL": "10000",
+    "OTEL_RESOURCE_ATTRIBUTES": "repo=aegis-panel"
   }
 }
