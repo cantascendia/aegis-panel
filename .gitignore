@@ -239,3 +239,6 @@ docs/ai-cto/.codex-bridge.lock
 docs/ai-cto/REVIEW-QUEUE.md
 docs/ai-cto/CODEX-REVIEW-LOG.md
 .claude/scheduled_tasks.lock
+
+# CTO harness 升级备份（本地留存，不入库）
+.claude/*.bak-*/
